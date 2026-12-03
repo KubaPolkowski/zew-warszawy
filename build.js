@@ -117,10 +117,32 @@ function inline(s) {
   s = s.replace(/ {2,}\n/g, '<br>\n');
   return s;
 }
+// Fiszka ze statystykami:
+// :::fiszka Tytuł (opcjonalny)
+// Klucz: wartość
+// zwykła linia tekstu
+// :::
+function fiszka(tytul, tresc) {
+  const wiersze = tresc.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => {
+    const k = /^([^:]{1,40}):\s*(.+)$/.exec(l);
+    return k
+      ? `<div class="wiersz"><dt>${inline(k[1])}</dt><dd>${inline(k[2])}</dd></div>`
+      : `<div class="wiersz pelny"><dd>${inline(l)}</dd></div>`;
+  }).join('');
+  return `<aside class="fiszka">${tytul ? `<p class="fiszka-tytul">${inline(tytul)}</p>` : ''}<dl>${wiersze}</dl></aside>`;
+}
+
 function markdown(src) {
   const out = [];
-  const bloki = src.trim().split(/\n\s*\n/);
+  const fiszki = [];
+  src = src.replace(/\r\n/g, '\n').replace(/^:::\s*fiszka[ \t]*(.*)\n([\s\S]*?)\n:::[ \t]*$/gm, (_, t, tresc) => {
+    fiszki.push(fiszka(t.trim(), tresc));
+    return `\n\n\u0000F${fiszki.length - 1}\u0000\n\n`;
+  });
+  const bloki = src.trim().split(/\n\s*\n/).filter((b) => b.trim());
   for (const b of bloki) {
+    const f = /^\u0000F(\d+)\u0000$/.exec(b.trim());
+    if (f) { out.push(fiszki[+f[1]]); continue; }
     const linie = b.split('\n');
     if (/^#{1,4} /.test(b)) {
       const lvl = Math.min(b.match(/^#+/)[0].length + 1, 5);
@@ -139,7 +161,7 @@ function markdown(src) {
   }
   return out.join('\n');
 }
-const tekst = (html) => html.replace(/<sup class="hist">[\s\S]*?<\/sup>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const tekst = (html) => html.replace(/<aside class="fiszka">[\s\S]*?<\/aside>/g, '').replace(/<sup class="hist">[\s\S]*?<\/sup>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const skrot = (html, n = 180) => { const t = tekst(html); return t.length > n ? t.slice(0, n).replace(/\s\S*$/, '') + '…' : t; };
 
 // ---------- wczytanie wpisów ----------

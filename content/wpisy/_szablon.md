@@ -19,6 +19,13 @@ Postać historyczna: [[Bronisław Gembarzewski]] albo w odmienionej formie: [[Br
 - lista
 - punktowana
 
+:::fiszka Imię Nazwisko, zawód
+SIŁ 50 · KON 50 · ZR 50 · INT 50 · MOC 50
+PW: 10
+Poczytalność: 50
+Umiejętności: Historia 60%, Ukrywanie 40%
+:::
+
 ***
 
 Trzy gwiazdki w osobnej linii dają ozdobny przerywnik.

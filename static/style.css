@@ -80,6 +80,24 @@ sup.hist a { text-decoration: none; font-style: italic; font-weight: 700; }
 .postac .wystepuje { color: var(--szary); }
 .postac:target { background: var(--papier-2); outline: 1px solid var(--linia); outline-offset: .4rem; }
 
+/* fiszka ze statystykami: karta z kartoteki */
+.fiszka {
+  margin: 1.8rem 0; padding: .9rem 1.2rem 1rem; background: #fbf7ec; color: var(--tusz);
+  border: 1px solid var(--linia); border-top: 3px double var(--akcent);
+  box-shadow: 0 1px 0 var(--linia), 3px 4px 0 rgba(60, 40, 20, .08);
+  font-size: .92rem; line-height: 1.45;
+}
+.fiszka-tytul { margin: 0 0 .5rem; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--akcent); font-weight: 700; }
+.fiszka dl { margin: 0; }
+.fiszka .wiersz { display: grid; grid-template-columns: minmax(6.5rem, max-content) minmax(0, 1fr); gap: .1rem 1rem; padding: .22rem 0; border-bottom: 1px dotted var(--linia); }
+.fiszka .wiersz:last-child { border-bottom: 0; }
+.fiszka .wiersz.pelny { grid-template-columns: minmax(0, 1fr); }
+.fiszka dt { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--szary); padding-top: .15rem; }
+.fiszka dd { margin: 0; font-variant-numeric: tabular-nums; }
+.tresc .fiszka p::first-letter { all: unset; }
+@media (max-width: 500px) { .fiszka .wiersz { grid-template-columns: minmax(0, 1fr); } }
+@media print { .fiszka { box-shadow: none; background: none; break-inside: avoid; } }
+
 /* listy */
 .tytul-sekcji { font-size: 1.1rem; text-transform: uppercase; letter-spacing: .12em; border-bottom: 1px solid var(--tusz); padding-bottom: .3rem; margin-top: 2rem; }
 .karty { display: grid; gap: 1.25rem; }

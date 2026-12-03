@@ -41,6 +41,29 @@ Pliki zaczynające się od `_` nigdy nie trafiają na stronę.
 | `[opis](https://adres)` | link |
 | `## Nagłówek` | śródtytuł |
 
+## Fiszka ze statystykami
+
+Statystyki BN-a, przeciwnika, istoty albo zaklęcia wpisujesz między `:::fiszka` a `:::`, każde w osobnej linii:
+
+```
+:::fiszka Konstanty Orkan, muzealnik
+SIŁ 60 · KON 65 · ZR 70 · INT 75 · MOC 60
+PW: 12
+Poczytalność: 55
+Umiejętności: Historia 70%, Ukrywanie 60%, Broń krótka 45%
+Walka: Pistolet — 45%, obrażenia 1K10
+:::
+```
+
+- Tekst po `:::fiszka` to tytuł fiszki (można go pominąć).
+- Linia z dwukropkiem staje się wierszem „etykieta | wartość”. Dlatego w jednej linii dawaj jedną etykietę z dwukropkiem.
+- Linia bez dwukropka (np. cechy) idzie na całą szerokość.
+- Puste linie w środku fiszki nie przeszkadzają.
+
+Dla Mitów przydają się np. `Utrata Poczytalności: 1/1K6`, `Pancerz: 2`, `Koszt: 8 PM, 1K6 Poczytalności`, `Czas rzucania: 1 runda`.
+
+Fiszka nie trafia do skrótów wpisu na listach, więc liczby nie mieszają się z opisem.
+
 ## Postaci historyczne
 
 Prawdziwą osobę oznaczasz w tekście podwójnymi nawiasami kwadratowymi:
