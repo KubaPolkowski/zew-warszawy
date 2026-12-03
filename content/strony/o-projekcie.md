@@ -4,7 +4,7 @@ tytul: O projekcie
 
 Nazywam się Kuba Polkowski, jestem autorem settingu opublikowanego w podręczniku Warszawa: Stracone Miasto do gry fabularnej Zew Cthulhu.
 
-Warszawa to moje miejsce, pełne niezwykłych historii i inspiracji. Postanowiłem przez rok codziennie publikować jeden krótki fragment, opisujący warszawską rzeczywistość w 1926 roku - oczywiście oglądany z perspektywy fanów Zewu Cthulhu.
+Warszawa to moje rodzinne miasto, pełne niezwykłych historii i inspiracji. Postanowiłem przez rok codziennie publikować jeden krótki fragment, opisujący warszawską rzeczywistość w 1926 roku - oczywiście oglądany z perspektywy fanów Zewu Cthulhu.
 
 Każdy tydzień to jedno śledztwo w siedmiu częściach: Miejsce, Społeczeństwo, Postać, Artefakt, Przeciwnik, Mity i Trop.
 
@@ -16,4 +16,4 @@ Każdy tydzień to jedno śledztwo w siedmiu częściach: Miejsce, Społeczeńst
 **Mity** - element nadnaturalny, niezwykła istota, groźny czar, potworna legenda.  
 **Trop** - zahaczka, ziarenko śledztwa, zawiązująca poprzednie sześć elementów w zrąbek śledztwa.
 
-Mam nadzieję, że i ja wytrwam w tym projekcie przez pełne 365 dni, a także, że i Wy będziecie mieć przyjemność w odkrywaniu Straconego Miasta razem ze mną.
+Mam nadzieję, że nie tylko ja wytrwam w tym projekcie przez pełne 365 dni, ale że i Wy będziecie mieć przyjemność w odkrywaniu Straconego Miasta razem ze mną.
