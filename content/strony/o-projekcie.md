@@ -2,7 +2,7 @@
 tytul: O projekcie
 ---
 
-Nazywam się Kuba Polkowski, jestem autorem settingu opublikowanego w podręczniku Warszawa: Stracone Miasto.
+Nazywam się Kuba Polkowski, jestem autorem settingu opublikowanego w podręczniku Warszawa: Stracone Miasto do gry fabularnej Zew Cthulhu.
 
 Warszawa to moje miejsce, pełne niezwykłych historii i inspiracji. Postanowiłem przez rok codziennie publikować jeden krótki fragment, opisujący warszawską rzeczywistość w 1926 roku - oczywiście oglądany z perspektywy fanów Zewu Cthulhu.
 
