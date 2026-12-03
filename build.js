@@ -71,9 +71,45 @@ function czytaj(plik) {
   return { meta, body };
 }
 
+// ---------- postaci historyczne ----------
+// content/postaci-historyczne.md: "## Imię Nazwisko", a pod spodem lata:, opis:, wikipedia:
+// W tekście: [[Imię Nazwisko]] albo [[Imię Nazwisko|odmieniona forma]]
+const KORZEN = '@@KORZEN@@'; // zamieniane na właściwą ścieżkę przy zapisie strony
+const postaci = new Map();
+{
+  const plik = path.join(ROOT, 'content', 'postaci-historyczne.md');
+  if (fs.existsSync(plik)) {
+    let biez = null;
+    for (const linia of fs.readFileSync(plik, 'utf8').replace(/\r\n/g, '\n').split('\n')) {
+      const h = /^##\s+(.+?)\s*$/.exec(linia);
+      if (h) { biez = { nazwa: h[1], lata: '', opis: '', wikipedia: '', wpisy: [] }; postaci.set(slug(h[1]), biez); continue; }
+      const k = /^(lata|opis|wikipedia)\s*:\s*(.*)$/i.exec(linia);
+      if (k && biez) biez[k[1].toLowerCase()] = k[2].trim();
+    }
+  }
+}
+let kontekst = null; // aktualnie przetwarzany wpis: { url, tytul, widziane }
+const nieznanePostaci = new Set();
+
+function oznaczPostaci(s) {
+  return s.replace(/\[\[([^\]|]+?)(?:\|([^\]]+?))?\]\]/g, (_, nazwa, forma) => {
+    const klucz = slug(nazwa.trim());
+    const pokaz = (forma || nazwa).trim();
+    const p = postaci.get(klucz);
+    if (!p) { nieznanePostaci.add(nazwa.trim()); return pokaz; }
+    if (kontekst) {
+      if (!p.wpisy.some((w) => w.url === kontekst.url)) p.wpisy.push({ url: kontekst.url, tytul: kontekst.tytul });
+      if (kontekst.widziane.has(klucz)) return pokaz; // "h" tylko przy pierwszym wystąpieniu
+      kontekst.widziane.add(klucz);
+    }
+    return `${pokaz}<sup class="hist"><a href="${KORZEN}postaci.html#${klucz}" title="Postać historyczna: ${p.nazwa.replace(/"/g, '&quot;')}">h</a></sup>`;
+  });
+}
+
 // ---------- mini-markdown ----------
 function inline(s) {
   s = esc(s);
+  s = oznaczPostaci(s);
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => `<a href="${u}">${t}</a>`);
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
@@ -103,7 +139,7 @@ function markdown(src) {
   }
   return out.join('\n');
 }
-const tekst = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const tekst = (html) => html.replace(/<sup class="hist">[\s\S]*?<\/sup>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const skrot = (html, n = 180) => { const t = tekst(html); return t.length > n ? t.slice(0, n).replace(/\s\S*$/, '') + '…' : t; };
 
 // ---------- wczytanie wpisów ----------
@@ -132,7 +168,9 @@ for (const f of fs.existsSync(KATALOG) ? fs.readdirSync(KATALOG).sort() : []) {
   else if (idx === OSTATNI) { sledztwo = 'final'; }
 
   const tagi = Array.isArray(meta.tagi) ? meta.tagi : (meta.tagi ? String(meta.tagi).split(',').map((x) => x.trim()).filter(Boolean) : []);
+  kontekst = { url: `wpisy/${nazwa}.html`, tytul: meta.tytul || meta.title || nazwa, widziane: new Set() };
   const html = markdown(body);
+  kontekst = null;
   wpisy.push({
     plik: f, nazwa, data, iso: iso(data), idx, kategoria, sledztwo, dzienSledztwa, tagi, html,
     tytul: meta.tytul || meta.title || nazwa,
@@ -166,7 +204,7 @@ const fikcja = (w) => fmt(w.data, cfg.rokFabularny);
 function strona({ tytul, depth, tresc, opis, klasa = '' }) {
   const p = depth ? '../'.repeat(depth) : '';
   const nav = cfg.kategorie.map((k) => `<a href="${p}${katUrl(k)}">${esc(k)}</a>`).join('');
-  return `<!DOCTYPE html>
+  return (`<!DOCTYPE html>
 <html lang="pl">
 <head>
 <meta charset="utf-8">
@@ -183,7 +221,7 @@ function strona({ tytul, depth, tresc, opis, klasa = '' }) {
 <header class="naglowek">
   <a class="winieta" href="${p}index.html">${esc(cfg.tytul)}</a>
   <div class="podtytul">${esc(cfg.podtytul)}</div>
-  <nav class="menu"><a href="${p}sledztwa/index.html">Śledztwa</a><a href="${p}archiwum.html">Archiwum</a><a href="${p}tagi/index.html">Tagi</a><a href="${p}o-projekcie.html">O projekcie</a></nav>
+  <nav class="menu"><a href="${p}sledztwa/index.html">Śledztwa</a><a href="${p}archiwum.html">Archiwum</a><a href="${p}tagi/index.html">Tagi</a><a href="${p}postaci.html">Postaci historyczne</a><a href="${p}o-projekcie.html">O projekcie</a></nav>
   <nav class="kategorie">${nav}</nav>
 </header>
 <main>
@@ -194,7 +232,7 @@ ${tresc}
 </footer>
 </body>
 </html>
-`;
+`).split(KORZEN).join(p);
 }
 
 const chip = (w, p) => `<a class="chip k-${slug(w.kategoria)}" href="${p}${katUrl(w.kategoria)}">${esc(w.kategoria)}</a>`;
@@ -317,6 +355,26 @@ if (fs.existsSync(oPlik)) {
   zapisz('o-projekcie.html', strona({ tytul: meta.tytul || 'O projekcie', depth: 0, tresc: `<article class="wpis"><h1>${esc(meta.tytul || 'O projekcie')}</h1><div class="tresc">${markdown(body)}</div></article>` }));
 }
 
+// postaci historyczne: tylko te, które pojawiły się w opublikowanych wpisach
+{
+  const nazwisko = (n) => n.trim().split(/\s+/).pop();
+  const lista = [...postaci.entries()]
+    .filter(([, p]) => p.wpisy.length)
+    .sort(([, a], [, b]) => nazwisko(a.nazwa).localeCompare(nazwisko(b.nazwa), 'pl') || a.nazwa.localeCompare(b.nazwa, 'pl'));
+  const hasla = lista.map(([klucz, p]) => `<section class="postac" id="${klucz}">
+  <h2>${esc(p.nazwa)}${p.lata ? ` <span class="lata">(${esc(p.lata)})</span>` : ''}</h2>
+  ${p.opis ? `<p>${inline(p.opis)}</p>` : ''}
+  ${p.wikipedia ? `<p class="wiki"><a href="${esc(p.wikipedia)}">Wikipedia →</a></p>` : ''}
+  <p class="wystepuje">Występuje w: ${[...p.wpisy].sort((a, b) => a.url.localeCompare(b.url)).map((w) => `<a href="${w.url}">${esc(w.tytul)}</a>`).join(' · ')}</p>
+</section>`).join('\n');
+  zapisz('postaci.html', strona({
+    tytul: 'Postaci historyczne', depth: 0,
+    tresc: `<h1 class="tytul-sekcji">Postaci historyczne</h1>
+<p class="wprowadzenie">Prawdziwe osoby, które pojawiają się we wpisach. W tekście oznacza je małe „h”. Tutaj krótko o tym, kim były naprawdę.</p>
+${hasla || '<p class="pusto">Jeszcze nic tu nie ma.</p>'}`,
+  }));
+}
+
 // strona główna
 {
   const ostatni = wpisy[wpisy.length - 1];
@@ -352,7 +410,7 @@ ${plan ? `<section class="biezace"><h2><a href="${slUrl(ostatni.sledztwo)}">${es
 <guid>${baza}/${w.url}</guid>
 <pubDate>${new Date(+w.data + 5 * 3600000).toUTCString()}</pubDate>
 <category>${esc(w.kategoria)}</category>
-<description>${esc(w.html)}</description>
+<description>${esc(w.html.split(KORZEN).join(baza + '/'))}</description>
 </item>`).join('\n');
   zapisz('feed.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
@@ -367,4 +425,5 @@ ${items}
 
 zapisz('.nojekyll', '');
 console.log(`Gotowe: ${wpisy.length} wpisów, ${slKlucze.length} śledztw → public/${WSZYSTKO ? ' (tryb podglądu: z przyszłymi wpisami)' : ` (stan na ${dzis})`}`);
+for (const n of nieznanePostaci) ostrzezenia.push(`postać [[${n}]] nie ma hasła w content/postaci-historyczne.md`);
 for (const o of ostrzezenia) console.warn(`UWAGA: ${o}`);

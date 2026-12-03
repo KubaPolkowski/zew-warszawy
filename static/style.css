@@ -69,6 +69,17 @@ h1, h2, h3 { line-height: 1.2; font-weight: 700; }
 .nawigacja { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--linia); margin-top: 2.5rem; padding-top: 1rem; font-size: .9rem; }
 .nawigacja span:last-child { text-align: right; }
 
+/* postaci historyczne */
+sup.hist { font-size: .62em; line-height: 0; margin-left: .08em; }
+sup.hist a { text-decoration: none; font-style: italic; font-weight: 700; }
+.postac { border-bottom: 1px solid var(--linia); padding: .4rem 0 1rem; scroll-margin-top: 1rem; }
+.postac h2 { font-size: 1.3rem; margin: .8rem 0 .3rem; }
+.postac .lata { font-weight: 400; color: var(--szary); font-size: 1rem; }
+.postac p { margin: .3rem 0; }
+.postac .wiki, .postac .wystepuje { font-size: .9rem; }
+.postac .wystepuje { color: var(--szary); }
+.postac:target { background: var(--papier-2); outline: 1px solid var(--linia); outline-offset: .4rem; }
+
 /* listy */
 .tytul-sekcji { font-size: 1.1rem; text-transform: uppercase; letter-spacing: .12em; border-bottom: 1px solid var(--tusz); padding-bottom: .3rem; margin-top: 2rem; }
 .karty { display: grid; gap: 1.25rem; }

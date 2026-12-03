@@ -41,6 +41,28 @@ Pliki zaczynające się od `_` nigdy nie trafiają na stronę.
 | `[opis](https://adres)` | link |
 | `## Nagłówek` | śródtytuł |
 
+## Postaci historyczne
+
+Prawdziwą osobę oznaczasz w tekście podwójnymi nawiasami kwadratowymi:
+
+```
+[[Bronisław Gembarzewski]]
+[[Bronisław Gembarzewski|pułkownika Bronisława Gembarzewskiego]]
+```
+
+Pierwsza wersja pokazuje imię i nazwisko bez zmian, druga pozwala wpisać formę odmienioną. Przy pierwszym wystąpieniu w danym wpisie pojawia się małe „h”, które prowadzi do strony **Postaci historyczne**.
+
+Hasła postaci trzymasz w pliku `content/postaci-historyczne.md`:
+
+```
+## Bronisław Gembarzewski
+lata: 1872–1941
+opis: Pułkownik, historyk wojskowości, dyrektor Muzeum Narodowego (1916–1936).
+wikipedia: https://pl.wikipedia.org/wiki/Bronisław_Gembarzewski
+```
+
+Nazwa po `##` musi być taka sama jak w nawiasach (wielkość liter i polskie znaki nie mają znaczenia). Na stronie indeksu widać tylko postaci z już opublikowanych wpisów, razem z listą wpisów, w których się pojawiają. Jeśli oznaczysz w tekście kogoś, kogo nie ma w pliku, publikacja się uda, a w logu pojawi się ostrzeżenie.
+
 ## Tytuł i wstęp śledztwa (opcjonalnie)
 
 Plik `content/sledztwa/01.md` (02, 03… oraz `final.md`):

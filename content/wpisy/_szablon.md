@@ -14,6 +14,8 @@ Data fabularna to ten sam dzień w roku 1926.
 
 **Pogrubienie**, *kursywa*, [link](https://example.com).
 
+Postać historyczna: [[Bronisław Gembarzewski]] albo w odmienionej formie: [[Bronisław Gembarzewski|pułkownika Gembarzewskiego]].
+
 - lista
 - punktowana
 
