@@ -1,0 +1,75 @@
+# Zew Warszawy
+
+365 dni, 52 śledztwa. Warszawa, rok 1926.
+
+## Jak dodać wpis
+
+1. W folderze `content/wpisy/` utwórz plik o nazwie `RRRR-MM-DD-krotka-nazwa.md`, np. `2027-01-08-kamienica-na-brzeskiej.md`. Najprościej skopiować `_szablon.md`.
+2. Na górze pliku uzupełnij:
+   ```
+   ---
+   tytul: Kamienica na Brzeskiej
+   data: 2027-01-08
+   tagi: [Praga, kamienica]
+   ---
+   ```
+3. Pod spodem napisz tekst. Pusta linia oznacza nowy akapit.
+4. Wrzuć plik na GitHuba (na stronie repozytorium: **Add file → Upload files** albo **Create new file**).
+
+Resztę strona robi sama:
+- **kategorię** wylicza z daty (piątek Miejsce, sobota Społeczeństwo, niedziela Postać, poniedziałek Artefakt, wtorek Przeciwnik, środa Mity, czwartek Trop);
+- **numer śledztwa** też wylicza z daty (tydzień od piątku do czwartku); 31 grudnia to Finał;
+- **datę fabularną** pokazuje jako ten sam dzień w 1926 roku (kalendarze 1926 i 2027 są identyczne).
+
+## Publikacja z wyprzedzeniem
+
+Wpis z przyszłą datą czeka w repozytorium i nie jest widoczny. Strona przebudowuje się codziennie około 6:00 (zimą) / 7:00 (latem) i pokazuje wpisy, których dzień właśnie nadszedł. Możesz więc wrzucić cały tydzień w niedzielę.
+
+Szkic, który ma nie wyjść nawet po terminie: dodaj na górze `szkic: tak`.
+
+Pliki zaczynające się od `_` nigdy nie trafiają na stronę.
+
+## Formatowanie
+
+| Wpisujesz | Dostajesz |
+|---|---|
+| `**tekst**` | **pogrubienie** |
+| `*tekst*` | *kursywa* |
+| `> tekst` | wyróżniony cytat, list, wycinek z gazety (handout) |
+| `- punkt` | lista |
+| `***` w osobnej linii | ozdobny przerywnik |
+| `[opis](https://adres)` | link |
+| `## Nagłówek` | śródtytuł |
+
+## Tytuł i wstęp śledztwa (opcjonalnie)
+
+Plik `content/sledztwa/01.md` (02, 03… oraz `final.md`):
+```
+---
+tytul: Zegarmistrz z Brzeskiej
+---
+Krótki wstęp dla Strażnika.
+```
+Bez tego pliku śledztwo nazywa się „Śledztwo nr 1”.
+
+## Ustawienia
+
+W `config.json`: tytuł, podtytuł, opis, autor i **adres strony** (potrzebny do RSS). Po kupnie domeny zmień `adres` na nową domenę.
+
+## Pierwsze uruchomienie (jednorazowo)
+
+1. Na GitHubie utwórz publiczne repozytorium `zew-warszawy` i wrzuć do niego wszystkie pliki z tego folderu (łącznie z ukrytym folderem `.github`).
+2. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
+3. W `config.json` zamień `LOGIN` na swoją nazwę użytkownika.
+4. Zakładka **Actions**: pierwsza publikacja ruszy sama po wrzuceniu plików. Strona będzie pod adresem `https://LOGIN.github.io/zew-warszawy/`.
+5. Przed startem usuń wpisy `przyklad-*` i `content/sledztwa/01.md` (albo wpisz tam własny tytuł).
+
+Uwaga: GitHub wyłącza zaplanowane, codzienne przebudowy w repozytorium, w którym przez 60 dni nic się nie zmieniło. Przy codziennym pisaniu to nie problem, ale jeśli wrzucisz wpisy na dwa miesiące do przodu i zrobisz przerwę, zajrzyj do zakładki Actions.
+
+## Własna domena (później)
+
+**Settings → Pages → Custom domain**, wpisz domenę, a u rejestratora domeny ustaw rekordy DNS według instrukcji GitHuba. Potem zmień `adres` w `config.json`.
+
+## Podgląd na własnym komputerze (opcjonalnie)
+
+Z zainstalowanym Node.js: `node build.js --wszystko` buduje stronę do folderu `public/` razem z przyszłymi wpisami. Otwórz `public/index.html` w przeglądarce.

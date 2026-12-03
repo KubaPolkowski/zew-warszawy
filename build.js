@@ -1,0 +1,370 @@
+#!/usr/bin/env node
+// Zew Warszawy: generator strony. Bez zależności, wystarczy Node 18+.
+//   node build.js              buduje stronę do folderu public/ (tylko wpisy, których data już minęła)
+//   node build.js --wszystko   buduje też wpisy z przyszłą datą (podgląd)
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = __dirname;
+const OUT = path.join(ROOT, 'public');
+const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8'));
+const WSZYSTKO = process.argv.includes('--wszystko');
+const DZIEN = 86400000;
+
+// ---------- daty ----------
+const MIESIACE = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
+const MIESIACE_MIAN = ['Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec', 'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień'];
+const DNI = ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'];
+
+const parseDate = (s) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s).trim());
+  if (!m) return null;
+  return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+};
+const iso = (d) => d.toISOString().slice(0, 10);
+const dzisiaj = () => new Intl.DateTimeFormat('sv-SE', { timeZone: cfg.strefaCzasowa }).format(new Date());
+const fmt = (d, rok) => `${DNI[d.getUTCDay()]}, ${d.getUTCDate()} ${MIESIACE[d.getUTCMonth()]} ${rok ?? d.getUTCFullYear()}`;
+const START = parseDate(cfg.start);
+const OSTATNI = cfg.liczbaSledztw * 7; // indeks dnia finału (0-based)
+
+// ---------- pomocnicze ----------
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const slug = (s) => String(s).toLowerCase()
+  .replace(/[ąàá]/g, 'a').replace(/[ćč]/g, 'c').replace(/[ęé]/g, 'e').replace(/ł/g, 'l').replace(/[ńñ]/g, 'n')
+  .replace(/[óöô]/g, 'o').replace(/[śš]/g, 's').replace(/[źżž]/g, 'z').replace(/ü/g, 'u')
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'x';
+const nr = (n) => String(n).padStart(2, '0');
+
+function zapisz(rel, tresc) {
+  const plik = path.join(OUT, rel);
+  fs.mkdirSync(path.dirname(plik), { recursive: true });
+  fs.writeFileSync(plik, tresc);
+}
+function kopiuj(z, dokad) {
+  if (!fs.existsSync(z)) return;
+  for (const e of fs.readdirSync(z, { withFileTypes: true })) {
+    const a = path.join(z, e.name), b = path.join(dokad, e.name);
+    if (e.isDirectory()) { fs.mkdirSync(b, { recursive: true }); kopiuj(a, b); }
+    else fs.copyFileSync(a, b);
+  }
+}
+
+// ---------- front matter ----------
+function czytaj(plik) {
+  const raw = fs.readFileSync(plik, 'utf8').replace(/^﻿/, '').replace(/\r\n/g, '\n');
+  const meta = {};
+  let body = raw;
+  const m = /^---\n([\s\S]*?)\n---\n?/.exec(raw);
+  if (m) {
+    body = raw.slice(m[0].length);
+    for (const linia of m[1].split('\n')) {
+      const k = /^([\p{L}\w-]+)\s*:\s*(.*)$/u.exec(linia);
+      if (!k) continue;
+      let v = k[2].trim();
+      if (/^\[.*\]$/.test(v)) v = v.slice(1, -1).split(',').map((x) => x.trim().replace(/^["']|["']$/g, '')).filter(Boolean);
+      else v = v.replace(/^["']|["']$/g, '');
+      meta[k[1].toLowerCase()] = v;
+    }
+  }
+  return { meta, body };
+}
+
+// ---------- mini-markdown ----------
+function inline(s) {
+  s = esc(s);
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => `<a href="${u}">${t}</a>`);
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+  s = s.replace(/(^|[\s(])_([^_\n]+)_(?=[\s.,;:!?)]|$)/g, '$1<em>$2</em>');
+  s = s.replace(/ {2,}\n/g, '<br>\n');
+  return s;
+}
+function markdown(src) {
+  const out = [];
+  const bloki = src.trim().split(/\n\s*\n/);
+  for (const b of bloki) {
+    const linie = b.split('\n');
+    if (/^#{1,4} /.test(b)) {
+      const lvl = Math.min(b.match(/^#+/)[0].length + 1, 5);
+      out.push(`<h${lvl}>${inline(b.replace(/^#+ /, ''))}</h${lvl}>`);
+    } else if (/^(\*\s*\*\s*\*|-{3,})\s*$/.test(b.trim())) {
+      out.push('<hr>');
+    } else if (linie.every((l) => /^>/.test(l))) {
+      out.push(`<blockquote>${markdown(linie.map((l) => l.replace(/^>\s?/, '')).join('\n'))}</blockquote>`);
+    } else if (linie.every((l) => /^\s*[-*] /.test(l))) {
+      out.push(`<ul>${linie.map((l) => `<li>${inline(l.replace(/^\s*[-*] /, ''))}</li>`).join('')}</ul>`);
+    } else if (linie.every((l) => /^\s*\d+[.)] /.test(l))) {
+      out.push(`<ol>${linie.map((l) => `<li>${inline(l.replace(/^\s*\d+[.)] /, ''))}</li>`).join('')}</ol>`);
+    } else {
+      out.push(`<p>${inline(b)}</p>`);
+    }
+  }
+  return out.join('\n');
+}
+const tekst = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const skrot = (html, n = 180) => { const t = tekst(html); return t.length > n ? t.slice(0, n).replace(/\s\S*$/, '') + '…' : t; };
+
+// ---------- wczytanie wpisów ----------
+const dzis = dzisiaj();
+const KATALOG = path.join(ROOT, 'content', 'wpisy');
+const ostrzezenia = [];
+const wpisy = [];
+
+for (const f of fs.existsSync(KATALOG) ? fs.readdirSync(KATALOG).sort() : []) {
+  if (!f.endsWith('.md') || f.startsWith('_')) continue;
+  const { meta, body } = czytaj(path.join(KATALOG, f));
+  const nazwa = f.replace(/\.md$/, '');
+  const data = parseDate(meta.data || nazwa.slice(0, 10));
+  if (!data) { ostrzezenia.push(`${f}: brak poprawnej daty (pole "data: RRRR-MM-DD")`); continue; }
+  if (meta.szkic === 'tak' || meta.szkic === 'true') continue;
+  if (!WSZYSTKO && iso(data) > dzis) continue;
+
+  const idx = Math.round((data - START) / DZIEN);
+  let kategoria = meta.kategoria;
+  const auto = idx >= 0 ? cfg.kategorie[idx % 7] : null;
+  if (!kategoria) kategoria = auto || 'Inne';
+  else if (auto && kategoria !== auto) ostrzezenia.push(`${f}: kategoria "${kategoria}", a z daty wynika "${auto}"`);
+
+  let sledztwo = null, dzienSledztwa = null;
+  if (idx >= 0 && idx < OSTATNI) { sledztwo = Math.floor(idx / 7) + 1; dzienSledztwa = (idx % 7) + 1; }
+  else if (idx === OSTATNI) { sledztwo = 'final'; }
+
+  const tagi = Array.isArray(meta.tagi) ? meta.tagi : (meta.tagi ? String(meta.tagi).split(',').map((x) => x.trim()).filter(Boolean) : []);
+  const html = markdown(body);
+  wpisy.push({
+    plik: f, nazwa, data, iso: iso(data), idx, kategoria, sledztwo, dzienSledztwa, tagi, html,
+    tytul: meta.tytul || meta.title || nazwa,
+    url: `wpisy/${nazwa}.html`,
+  });
+}
+wpisy.sort((a, b) => a.iso.localeCompare(b.iso) || a.nazwa.localeCompare(b.nazwa));
+const daty = new Map();
+for (const w of wpisy) { if (daty.has(w.iso)) ostrzezenia.push(`${w.plik}: ten sam dzień co ${daty.get(w.iso)}`); daty.set(w.iso, w.plik); }
+
+// opcjonalne opisy śledztw: content/sledztwa/01.md (tytul + wstęp)
+const opisySledztw = {};
+const KAT_SL = path.join(ROOT, 'content', 'sledztwa');
+if (fs.existsSync(KAT_SL)) for (const f of fs.readdirSync(KAT_SL)) {
+  if (!f.endsWith('.md')) continue;
+  const { meta, body } = czytaj(path.join(KAT_SL, f));
+  const key = /final/i.test(f) ? 'final' : parseInt(f, 10);
+  opisySledztw[key] = { tytul: meta.tytul, html: markdown(body) };
+}
+
+// ---------- adresy ----------
+const katUrl = (k) => `kategorie/${slug(k)}.html`;
+const tagUrl = (t) => `tagi/${slug(t)}.html`;
+const slKey = (s) => (s === 'final' ? 'final' : nr(s));
+const slUrl = (s) => `sledztwa/${slKey(s)}.html`;
+const slNazwa = (s) => (s === 'final' ? 'Finał' : `Śledztwo nr ${s}`);
+const slTytul = (s) => { const o = opisySledztw[s]; return o && o.tytul ? `${slNazwa(s)}: ${o.tytul}` : slNazwa(s); };
+const fikcja = (w) => fmt(w.data, cfg.rokFabularny);
+
+// ---------- szablon ----------
+function strona({ tytul, depth, tresc, opis, klasa = '' }) {
+  const p = depth ? '../'.repeat(depth) : '';
+  const nav = cfg.kategorie.map((k) => `<a href="${p}${katUrl(k)}">${esc(k)}</a>`).join('');
+  return `<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(tytul ? `${tytul} · ${cfg.tytul}` : cfg.tytul)}</title>
+<meta name="description" content="${esc(opis || cfg.opis)}">
+<meta property="og:title" content="${esc(tytul || cfg.tytul)}">
+<meta property="og:description" content="${esc(opis || cfg.opis)}">
+<meta property="og:site_name" content="${esc(cfg.tytul)}">
+<link rel="stylesheet" href="${p}style.css">
+<link rel="alternate" type="application/rss+xml" title="${esc(cfg.tytul)}" href="${p}feed.xml">
+</head>
+<body class="${klasa}">
+<header class="naglowek">
+  <a class="winieta" href="${p}index.html">${esc(cfg.tytul)}</a>
+  <div class="podtytul">${esc(cfg.podtytul)}</div>
+  <nav class="menu"><a href="${p}sledztwa/index.html">Śledztwa</a><a href="${p}archiwum.html">Archiwum</a><a href="${p}tagi/index.html">Tagi</a><a href="${p}o-projekcie.html">O projekcie</a></nav>
+  <nav class="kategorie">${nav}</nav>
+</header>
+<main>
+${tresc}
+</main>
+<footer class="stopka">
+  <p>${esc(cfg.tytul)} · ${esc(cfg.autor)} · <a href="${p}feed.xml">RSS</a></p>
+</footer>
+</body>
+</html>
+`;
+}
+
+const chip = (w, p) => `<a class="chip k-${slug(w.kategoria)}" href="${p}${katUrl(w.kategoria)}">${esc(w.kategoria)}</a>`;
+function karta(w, p) {
+  return `<article class="karta">
+  <div class="meta">${chip(w, p)} <span class="data">${esc(fikcja(w))}</span></div>
+  <h3><a href="${p}${w.url}">${esc(w.tytul)}</a></h3>
+  <p>${esc(skrot(w.html))}</p>
+</article>`;
+}
+const lista = (ws, p) => (ws.length ? `<div class="karty">${ws.map((w) => karta(w, p)).join('\n')}</div>` : '<p class="pusto">Jeszcze nic tu nie ma.</p>');
+
+// ---------- budowanie ----------
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.mkdirSync(OUT, { recursive: true });
+kopiuj(path.join(ROOT, 'static'), OUT);
+
+const sledztwa = new Map();
+for (const w of wpisy) if (w.sledztwo !== null) {
+  if (!sledztwa.has(w.sledztwo)) sledztwa.set(w.sledztwo, []);
+  sledztwa.get(w.sledztwo).push(w);
+}
+
+// wpisy
+wpisy.forEach((w, i) => {
+  const p = '../';
+  const prev = wpisy[i - 1], next = wpisy[i + 1];
+  const slInfo = w.sledztwo === 'final'
+    ? `<a href="${p}${slUrl('final')}">Finał</a>`
+    : w.sledztwo ? `<a href="${p}${slUrl(w.sledztwo)}">${esc(slTytul(w.sledztwo))}</a> · dzień ${w.dzienSledztwa} z 7` : '';
+  const tagi = w.tagi.length ? `<p class="tagi">${w.tagi.map((t) => `<a href="${p}${tagUrl(t)}">#${esc(t)}</a>`).join(' ')}</p>` : '';
+  const tresc = `<article class="wpis">
+  <div class="meta">${chip(w, p)} <span class="data">${esc(fikcja(w))}</span></div>
+  <h1>${esc(w.tytul)}</h1>
+  ${slInfo ? `<p class="sledztwo-info">${slInfo}</p>` : ''}
+  <div class="tresc">${w.html}</div>
+  ${tagi}
+</article>
+<nav class="nawigacja">
+  <span>${prev ? `<a href="${p}${prev.url}">← ${esc(prev.tytul)}</a>` : ''}</span>
+  <span>${next ? `<a href="${p}${next.url}">${esc(next.tytul)} →</a>` : ''}</span>
+</nav>`;
+  zapisz(w.url, strona({ tytul: w.tytul, depth: 1, tresc, opis: skrot(w.html, 160) }));
+});
+
+// kategorie
+for (const k of cfg.kategorie) {
+  const ws = wpisy.filter((w) => w.kategoria === k).reverse();
+  zapisz(katUrl(k), strona({ tytul: k, depth: 1, tresc: `<h1 class="tytul-sekcji">${esc(k)}</h1>\n${lista(ws, '../')}` }));
+}
+
+// tagi
+const tagiMapa = new Map();
+for (const w of wpisy) for (const t of w.tagi) { const s = slug(t); if (!tagiMapa.has(s)) tagiMapa.set(s, { nazwa: t, ws: [] }); tagiMapa.get(s).ws.push(w); }
+for (const [, { nazwa, ws }] of tagiMapa) {
+  zapisz(tagUrl(nazwa), strona({ tytul: `#${nazwa}`, depth: 1, tresc: `<h1 class="tytul-sekcji">#${esc(nazwa)}</h1>\n${lista([...ws].reverse(), '../')}` }));
+}
+const tagiPosort = [...tagiMapa.values()].sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl'));
+zapisz('tagi/index.html', strona({
+  tytul: 'Tagi', depth: 1,
+  tresc: `<h1 class="tytul-sekcji">Tagi</h1>\n${tagiPosort.length ? `<p class="chmura">${tagiPosort.map((t) => `<a href="../${tagUrl(t.nazwa)}">#${esc(t.nazwa)} <small>${t.ws.length}</small></a>`).join(' ')}</p>` : '<p class="pusto">Jeszcze nic tu nie ma.</p>'}`,
+}));
+
+// śledztwa
+const slKlucze = [...sledztwa.keys()].sort((a, b) => (a === 'final') - (b === 'final') || a - b);
+for (const s of slKlucze) {
+  const ws = sledztwa.get(s);
+  const o = opisySledztw[s];
+  const i = slKlucze.indexOf(s);
+  const prev = slKlucze[i - 1], next = slKlucze[i + 1];
+  const od = ws[0].data, doD = ws[ws.length - 1].data;
+  const czesci = ws.map((w) => `<section class="czesc">
+  <div class="meta">${chip(w, '../')} <span class="data">${esc(fikcja(w))}</span></div>
+  <h2><a href="../${w.url}">${esc(w.tytul)}</a></h2>
+  <div class="tresc">${w.html}</div>
+</section>`).join('\n');
+  const brak = s !== 'final' && ws.length < 7 ? `<p class="uwaga">Śledztwo w toku: ${ws.length} z 7 części.</p>` : '';
+  const tresc = `<article class="sledztwo">
+  <p class="nadtytul">${esc(slNazwa(s))} · ${od.getUTCDate()} ${MIESIACE[od.getUTCMonth()]}${+od !== +doD ? ` – ${doD.getUTCDate()} ${MIESIACE[doD.getUTCMonth()]}` : ''} ${cfg.rokFabularny}</p>
+  <h1>${esc(o && o.tytul ? o.tytul : slNazwa(s))}</h1>
+  ${o && o.html ? `<div class="wstep">${o.html}</div>` : ''}
+  ${brak}
+  <p class="druk-info"><button onclick="window.print()">Drukuj śledztwo</button></p>
+  ${czesci}
+</article>
+<nav class="nawigacja">
+  <span>${prev !== undefined ? `<a href="../${slUrl(prev)}">← ${esc(slNazwa(prev))}</a>` : ''}</span>
+  <span>${next !== undefined ? `<a href="../${slUrl(next)}">${esc(slNazwa(next))} →</a>` : ''}</span>
+</nav>`;
+  zapisz(slUrl(s), strona({ tytul: slTytul(s), depth: 1, tresc, klasa: 'strona-sledztwa' }));
+}
+zapisz('sledztwa/index.html', strona({
+  tytul: 'Śledztwa', depth: 1,
+  tresc: `<h1 class="tytul-sekcji">Śledztwa</h1>
+<p class="wprowadzenie">Każdy tydzień to jedno śledztwo w siedmiu częściach: ${cfg.kategorie.map(esc).join(' → ')}.</p>
+${slKlucze.length ? `<ol class="lista-sledztw">${[...slKlucze].reverse().map((s) => {
+    const ws = sledztwa.get(s);
+    return `<li><a href="../${slUrl(s)}"><strong>${esc(slTytul(s))}</strong></a><span>${ws.map((w) => esc(w.tytul)).join(' · ')}</span></li>`;
+  }).join('\n')}</ol>` : '<p class="pusto">Pierwsze śledztwo rusza 1 stycznia.</p>'}`,
+}));
+
+// archiwum
+const miesiace = new Map();
+for (const w of [...wpisy].reverse()) {
+  const k = `${MIESIACE_MIAN[w.data.getUTCMonth()]} ${cfg.rokFabularny}`;
+  if (!miesiace.has(k)) miesiace.set(k, []);
+  miesiace.get(k).push(w);
+}
+zapisz('archiwum.html', strona({
+  tytul: 'Archiwum', depth: 0,
+  tresc: `<h1 class="tytul-sekcji">Archiwum</h1>
+${miesiace.size ? [...miesiace].map(([m, ws]) => `<h2 class="miesiac">${m}</h2>
+<ul class="archiwum">${ws.map((w) => `<li><span class="dzien">${w.data.getUTCDate()}</span> ${chip(w, '')} <a href="${w.url}">${esc(w.tytul)}</a></li>`).join('')}</ul>`).join('\n') : '<p class="pusto">Jeszcze nic tu nie ma.</p>'}`,
+}));
+
+// o projekcie
+const oPlik = path.join(ROOT, 'content', 'strony', 'o-projekcie.md');
+if (fs.existsSync(oPlik)) {
+  const { meta, body } = czytaj(oPlik);
+  zapisz('o-projekcie.html', strona({ tytul: meta.tytul || 'O projekcie', depth: 0, tresc: `<article class="wpis"><h1>${esc(meta.tytul || 'O projekcie')}</h1><div class="tresc">${markdown(body)}</div></article>` }));
+}
+
+// strona główna
+{
+  const ostatni = wpisy[wpisy.length - 1];
+  let glowna;
+  if (!ostatni) {
+    const s = START;
+    glowna = `<section class="powitanie"><p>Start: <strong>${fmt(s)}</strong>.</p><p>${esc(cfg.opis)}</p></section>`;
+  } else {
+    const biezace = ostatni.sledztwo !== null ? sledztwa.get(ostatni.sledztwo) : [];
+    const plan = ostatni.sledztwo !== null && ostatni.sledztwo !== 'final'
+      ? `<ol class="plan">${cfg.kategorie.map((k, i) => {
+          const w = biezace.find((x) => x.dzienSledztwa === i + 1);
+          return `<li class="${w ? 'jest' : 'czeka'}">${w ? `<a href="${w.url}"><span class="k">${esc(k)}</span> ${esc(w.tytul)}</a>` : `<span class="k">${esc(k)}</span> <em>wkrótce</em>`}</li>`;
+        }).join('')}</ol>` : '';
+    glowna = `<section class="dzis">
+  <p class="nadtytul">Dziś w Warszawie · ${esc(fikcja(ostatni))}</p>
+  ${chip(ostatni, '')}
+  <h1><a href="${ostatni.url}">${esc(ostatni.tytul)}</a></h1>
+  <div class="tresc">${ostatni.html}</div>
+</section>
+${plan ? `<section class="biezace"><h2><a href="${slUrl(ostatni.sledztwo)}">${esc(slTytul(ostatni.sledztwo))}</a></h2>${plan}</section>` : ''}
+<section><h2 class="tytul-sekcji">Wcześniej</h2>${lista(wpisy.slice(-15, -1).reverse(), '')}</section>`;
+  }
+  zapisz('index.html', strona({ tytul: '', depth: 0, tresc: glowna, klasa: 'strona-glowna' }));
+}
+
+// RSS
+{
+  const baza = cfg.adres.replace(/\/+$/, '');
+  const items = [...wpisy].reverse().slice(0, 30).map((w) => `<item>
+<title>${esc(`${w.kategoria}: ${w.tytul}`)}</title>
+<link>${baza}/${w.url}</link>
+<guid>${baza}/${w.url}</guid>
+<pubDate>${new Date(+w.data + 5 * 3600000).toUTCString()}</pubDate>
+<category>${esc(w.kategoria)}</category>
+<description>${esc(w.html)}</description>
+</item>`).join('\n');
+  zapisz('feed.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>${esc(cfg.tytul)}</title>
+<link>${baza}/</link>
+<description>${esc(cfg.opis)}</description>
+<language>pl</language>
+${items}
+</channel></rss>
+`);
+}
+
+zapisz('.nojekyll', '');
+console.log(`Gotowe: ${wpisy.length} wpisów, ${slKlucze.length} śledztw → public/${WSZYSTKO ? ' (tryb podglądu: z przyszłymi wpisami)' : ` (stan na ${dzis})`}`);
+for (const o of ostrzezenia) console.warn(`UWAGA: ${o}`);

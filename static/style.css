@@ -1,0 +1,131 @@
+/* Zew Warszawy: wygląd strony */
+:root {
+  --papier: #f3ead6;
+  --papier-2: #ebe0c6;
+  --tusz: #231c15;
+  --szary: #6b5f50;
+  --linia: #c9b994;
+  --akcent: #7d1d1d;
+  --szer: 44rem;
+  --szeryf: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+}
+* { box-sizing: border-box; }
+html { font-size: 18px; }
+body {
+  margin: 0; background: var(--papier); color: var(--tusz);
+  font-family: var(--szeryf); line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--akcent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { color: var(--tusz); }
+main { max-width: var(--szer); margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+
+/* nagłówek w stylu winiety gazety */
+.naglowek { text-align: center; padding: 2rem 1rem 0; max-width: 56rem; margin: 0 auto; }
+.winieta {
+  display: block; color: var(--tusz); text-decoration: none;
+  font-size: clamp(2.2rem, 7vw, 3.6rem); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; line-height: 1.1;
+}
+.podtytul { font-style: italic; color: var(--szary); margin: .35rem 0 .9rem; }
+.menu, .kategorie {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 1.25rem;
+  border-top: 3px double var(--tusz); padding: .5rem 0; font-size: .9rem;
+}
+.kategorie { border-top: 1px solid var(--tusz); border-bottom: 3px double var(--tusz); text-transform: uppercase; letter-spacing: .08em; font-size: .75rem; }
+.menu a, .kategorie a { color: var(--tusz); text-decoration: none; }
+.menu a:hover, .kategorie a:hover { color: var(--akcent); text-decoration: underline; }
+
+/* etykiety kategorii */
+.chip {
+  display: inline-block; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase;
+  padding: .12rem .5rem; border: 1px solid currentColor; text-decoration: none; font-family: var(--szeryf);
+}
+.k-miejsce { color: #2f5d50; }
+.k-spoleczenstwo { color: #6a4a1d; }
+.k-postac { color: #2c4a72; }
+.k-artefakt { color: #7a5a00; }
+.k-przeciwnik { color: #8a1c1c; }
+.k-mity { color: #4f2d6b; }
+.k-trop { color: #1f1f1f; }
+.meta { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.data { color: var(--szary); font-style: italic; font-size: .9rem; }
+
+/* wpis */
+h1, h2, h3 { line-height: 1.2; font-weight: 700; }
+.wpis h1, .dzis h1, .sledztwo h1 { font-size: 2rem; margin: .6rem 0 .4rem; }
+.dzis h1 a, .karta h3 a, .czesc h2 a { color: var(--tusz); text-decoration: none; }
+.dzis h1 a:hover, .karta h3 a:hover, .czesc h2 a:hover { color: var(--akcent); }
+.sledztwo-info { color: var(--szary); font-size: .9rem; margin-top: 0; }
+.tresc > p:first-child { display: flow-root; }
+.tresc p:first-child::first-letter { font-size: 3.1em; float: left; line-height: .9; padding: .08em .08em 0 0; font-weight: 700; }
+.tresc blockquote {
+  margin: 1.4rem 0; padding: 1rem 1.25rem; background: var(--papier-2); border-left: 3px solid var(--linia);
+  font-style: italic;
+}
+.tresc blockquote p::first-letter { all: unset; }
+.tresc hr, hr { border: 0; text-align: center; margin: 1.6rem 0; }
+.tresc hr::after { content: "❧"; color: var(--szary); }
+.tagi a { font-size: .85rem; margin-right: .4rem; }
+.nawigacja { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--linia); margin-top: 2.5rem; padding-top: 1rem; font-size: .9rem; }
+.nawigacja span:last-child { text-align: right; }
+
+/* listy */
+.tytul-sekcji { font-size: 1.1rem; text-transform: uppercase; letter-spacing: .12em; border-bottom: 1px solid var(--tusz); padding-bottom: .3rem; margin-top: 2rem; }
+.karty { display: grid; gap: 1.25rem; }
+.karta { border-bottom: 1px solid var(--linia); padding-bottom: 1rem; }
+.karta h3 { margin: .45rem 0 .25rem; font-size: 1.2rem; }
+.karta p { margin: 0; color: #3d342a; font-size: .95rem; }
+.pusto, .uwaga, .wprowadzenie { color: var(--szary); font-style: italic; }
+.chmura a { display: inline-block; margin: 0 .8rem .5rem 0; }
+.chmura small { color: var(--szary); }
+.miesiac { font-size: 1.05rem; margin-bottom: .3rem; }
+.archiwum { list-style: none; padding: 0; margin: 0 0 1.5rem; }
+.archiwum li { display: flex; align-items: baseline; gap: .6rem; padding: .3rem 0; border-bottom: 1px dotted var(--linia); }
+.archiwum .dzien { width: 1.6rem; text-align: right; color: var(--szary); font-variant-numeric: tabular-nums; }
+.lista-sledztw { list-style: none; padding: 0; }
+.lista-sledztw li { padding: .7rem 0; border-bottom: 1px solid var(--linia); }
+.lista-sledztw span { display: block; color: var(--szary); font-size: .88rem; }
+
+/* strona główna */
+.nadtytul { text-transform: uppercase; letter-spacing: .12em; font-size: .72rem; color: var(--szary); margin: 0 0 .5rem; }
+.dzis { padding-bottom: 1rem; }
+.biezace { background: var(--papier-2); padding: 1rem 1.25rem; margin: 1.5rem 0; border: 1px solid var(--linia); }
+.biezace h2 { font-size: 1.1rem; margin: 0 0 .6rem; }
+.biezace h2 a { color: var(--tusz); }
+.plan { margin: 0; padding-left: 1.4rem; }
+.plan li { padding: .15rem 0; }
+.plan a { color: var(--tusz); text-decoration: none; }
+.plan a:hover { color: var(--akcent); text-decoration: underline; }
+.plan .k { text-transform: uppercase; letter-spacing: .08em; font-size: .7rem; color: var(--szary); margin-right: .35rem; }
+.plan .czeka { color: var(--szary); }
+.powitanie { text-align: center; padding: 3rem 0; font-size: 1.1rem; }
+
+/* śledztwo */
+.czesc { border-top: 1px solid var(--linia); padding-top: 1.2rem; margin-top: 1.8rem; }
+.czesc h2 { margin: .5rem 0; font-size: 1.45rem; }
+.wstep { font-style: italic; }
+.druk-info button {
+  font: inherit; font-size: .8rem; background: none; border: 1px solid var(--tusz); color: var(--tusz);
+  padding: .3rem .8rem; cursor: pointer; letter-spacing: .06em; text-transform: uppercase;
+}
+.druk-info button:hover { background: var(--tusz); color: var(--papier); }
+
+.stopka { text-align: center; color: var(--szary); font-size: .8rem; border-top: 3px double var(--tusz); max-width: 56rem; margin: 0 auto; padding: 1rem; }
+.stopka a { color: var(--szary); }
+
+@media (max-width: 600px) {
+  html { font-size: 17px; }
+  .wpis h1, .dzis h1, .sledztwo h1 { font-size: 1.6rem; }
+}
+
+/* druk: śledztwo jako gotowy scenariusz */
+@media print {
+  html { font-size: 11pt; }
+  body { background: #fff; }
+  .menu, .kategorie, .stopka, .nawigacja, .druk-info, .uwaga { display: none; }
+  .naglowek { padding-top: 0; }
+  .winieta { font-size: 18pt; }
+  .czesc { break-inside: avoid-page; }
+  a { color: inherit; text-decoration: none; }
+  .tresc blockquote { background: none; border-left: 2px solid #999; }
+}
