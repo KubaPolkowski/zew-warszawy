@@ -71,8 +71,9 @@ h1, h2, h3 { line-height: 1.2; font-weight: 700; }
 .nawigacja span:last-child { text-align: right; }
 
 /* postaci historyczne */
-sup.hist { font-size: .62em; line-height: 0; margin-left: .08em; }
-sup.hist a { text-decoration: none; font-style: italic; font-weight: 700; }
+a.hist { color: inherit; text-decoration: underline dotted var(--akcent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a.hist:hover { color: var(--akcent); text-decoration-style: solid; }
+a.hist sup { font-size: .62em; line-height: 0; margin-left: .08em; color: var(--akcent); font-style: italic; font-weight: 700; }
 .postac { border-bottom: 1px solid var(--linia); padding: .4rem 0 1rem; scroll-margin-top: 1rem; }
 .postac h2 { font-size: 1.3rem; margin: .8rem 0 .3rem; }
 .postac .lata { font-weight: 400; color: var(--szary); font-size: 1rem; }

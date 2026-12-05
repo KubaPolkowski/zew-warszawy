@@ -104,7 +104,7 @@ function oznaczPostaci(s) {
       if (kontekst.widziane.has(klucz)) return pokaz; // "h" tylko przy pierwszym wystąpieniu
       kontekst.widziane.add(klucz);
     }
-    return `${pokaz}<sup class="hist"><a href="${KORZEN}postaci.html#${klucz}" title="Postać historyczna: ${p.nazwa.replace(/"/g, '&quot;')}">h</a></sup>`;
+    return `<a class="hist" href="${KORZEN}postaci.html#${klucz}" title="Postać historyczna: ${p.nazwa.replace(/"/g, '&quot;')}">${pokaz}<sup>h</sup></a>`;
   });
 }
 
@@ -169,7 +169,7 @@ function markdown(src) {
   }
   return out.join('\n');
 }
-const tekst = (html) => html.replace(/<aside class="fiszka">[\s\S]*?<\/aside>/g, '').replace(/<sup class="hist">[\s\S]*?<\/sup>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const tekst = (html) => html.replace(/<aside class="fiszka">[\s\S]*?<\/aside>/g, '').replace(/<sup>h<\/sup>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const skrot = (html, n = 180) => { const t = tekst(html); return t.length > n ? t.slice(0, n).replace(/\s\S*$/, '') + '…' : t; };
 
 // ---------- wczytanie wpisów ----------
