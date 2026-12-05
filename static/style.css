@@ -191,3 +191,5 @@ sup.hist a { text-decoration: none; font-style: italic; font-weight: 700; }
 .czesc { scroll-margin-top: 3.6rem; }
 @media print { .zakladki-sledztwa { display: none; } }
 .ramka-sledztwa .kropka { font-size: .56rem; letter-spacing: 0; }
+.karta-sledztwo { font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--tusz); text-decoration: none; border-bottom: 1px solid var(--linia); }
+.karta-sledztwo:hover { color: var(--akcent); border-color: var(--akcent); }

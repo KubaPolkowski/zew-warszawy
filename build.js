@@ -263,9 +263,15 @@ ${tresc}
 }
 
 const chip = (w, p) => `<a class="chip k-${slug(w.kategoria)}" href="${p}${katUrl(w.kategoria)}">${esc(w.kategoria)}</a>`;
-function karta(w, p) {
+function karta(w, p, { kategoria = true } = {}) {
+  let sl = '';
+  if (w.sledztwo === 'final') sl = `<a class="karta-sledztwo" href="${p}${slUrl('final')}">Finał</a>`;
+  else if (w.sledztwo !== null) {
+    const o = opisySledztw[w.sledztwo];
+    sl = `<a class="karta-sledztwo" href="${p}${slUrl(w.sledztwo)}">Śledztwo nr ${w.sledztwo}${o && o.tytul ? `: ${esc(o.tytul)}` : ''}</a>`;
+  }
   return `<article class="karta">
-  <div class="meta">${chip(w, p)} <span class="data">${esc(fikcja(w))}</span></div>
+  <div class="meta">${kategoria ? chip(w, p) + ' ' : ''}${sl}<span class="data">${esc(fikcja(w))}</span></div>
   <h3><a href="${p}${w.url}">${esc(w.tytul)}</a></h3>
   <p>${esc(skrot(w.html))}</p>
 </article>`;
@@ -295,7 +301,7 @@ function ramkaSledztwa(w, p) {
 </aside>`;
 }
 
-const lista = (ws, p) => (ws.length ? `<div class="karty">${ws.map((w) => karta(w, p)).join('\n')}</div>` : '<p class="pusto">Jeszcze nic tu nie ma.</p>');
+const lista = (ws, p, opcje) => (ws.length ? `<div class="karty">${ws.map((w) => karta(w, p, opcje)).join('\n')}</div>` : '<p class="pusto">Jeszcze nic tu nie ma.</p>');
 
 // ---------- budowanie ----------
 fs.rmSync(OUT, { recursive: true, force: true });
@@ -328,7 +334,7 @@ wpisy.forEach((w, i) => {
 // kategorie
 for (const k of cfg.kategorie) {
   const ws = wpisy.filter((w) => w.kategoria === k).reverse();
-  zapisz(katUrl(k), strona({ tytul: k, depth: 1, tresc: `<h1 class="tytul-sekcji">${esc(k)}</h1>\n${lista(ws, '../')}` }));
+  zapisz(katUrl(k), strona({ tytul: k, depth: 1, tresc: `<h1 class="tytul-sekcji">${esc(k)}</h1>\n${lista(ws, '../', { kategoria: false })}` }));
 }
 
 // śledztwa
