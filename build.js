@@ -271,7 +271,7 @@ function karta(w, p, { kategoria = true } = {}) {
     sl = `<a class="karta-sledztwo" href="${p}${slUrl(w.sledztwo)}">Śledztwo nr ${w.sledztwo}${o && o.tytul ? `: ${esc(o.tytul)}` : ''}</a>`;
   }
   return `<article class="karta">
-  <div class="meta">${kategoria ? chip(w, p) + ' ' : ''}${sl}<span class="data">${esc(fikcja(w))}</span></div>
+  <div class="meta">${kategoria ? chip(w, p) + ' ' : ''}${sl}</div>
   <h3><a href="${p}${w.url}">${esc(w.tytul)}</a></h3>
   <p>${esc(skrot(w.html))}</p>
 </article>`;
