@@ -1,13 +1,14 @@
 ---
 tytul: Tytuł wpisu
 data: 2027-01-01
+kiedy: czwartek, 7 stycznia 1926
 ---
 
 Pliki zaczynające się od podkreślnika (jak ten) nie trafiają na stronę.
 Skopiuj ten plik, nazwij go RRRR-MM-DD-krotka-nazwa.md i napisz tekst.
 
 Kategorię i numer śledztwa strona wylicza sama z daty.
-Data fabularna to ten sam dzień w roku 1926.
+Pole „kiedy” jest opcjonalne: wpisz je tylko wtedy, gdy wpis dotyczy konkretnego dnia albo pory (np. „zima 1926”). Bez niego przy wpisie nie ma żadnej daty.
 
 > Cytat, list albo wycinek z gazety wstawiasz tak, z ">" na początku linii.
 

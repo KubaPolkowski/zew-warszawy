@@ -18,7 +18,7 @@
 Resztę strona robi sama:
 - **kategorię** wylicza z daty (piątek Miejsce, sobota Społeczeństwo, niedziela Postać, poniedziałek Artefakt, wtorek Przeciwnik, środa Mity, czwartek Trop);
 - **numer śledztwa** też wylicza z daty (tydzień od piątku do czwartku); 31 grudnia to Finał;
-- **datę fabularną** pokazuje jako ten sam dzień w 1926 roku (kalendarze 1926 i 2027 są identyczne).
+- **daty fabularnej nie dodaje sama.** Jeśli wpis dotyczy konkretnego dnia albo pory, dopisz na górze pole `kiedy:`, np. `kiedy: czwartek, 7 stycznia 1926` albo `kiedy: zima 1926`, a strona pokaże je przy wpisie. Bez tego pola daty nie ma. (Kalendarze 1926 i 2027 są identyczne, więc dzień tygodnia zawsze się zgadza.)
 
 ## Publikacja z wyprzedzeniem
 

@@ -203,6 +203,7 @@ for (const f of fs.existsSync(KATALOG) ? fs.readdirSync(KATALOG).sort() : []) {
   wpisy.push({
     plik: f, nazwa, data, iso: iso(data), idx, kategoria, sledztwo, dzienSledztwa, html,
     tytul: meta.tytul || meta.title || nazwa,
+    kiedy: meta.kiedy || '',
     url: `wpisy/${nazwa}.html`,
   });
 }
@@ -226,7 +227,7 @@ const slKey = (s) => (s === 'final' ? 'final' : nr(s));
 const slUrl = (s) => `sledztwa/${slKey(s)}.html`;
 const slNazwa = (s) => (s === 'final' ? 'Finał' : `Śledztwo nr ${s}`);
 const slTytul = (s) => { const o = opisySledztw[s]; return o && o.tytul ? `${slNazwa(s)}: ${o.tytul}` : slNazwa(s); };
-const fikcja = (w) => fmt(w.data, cfg.rokFabularny);
+const kiedy = (w) => (w.kiedy ? ` <span class="data">${esc(w.kiedy)}</span>` : '');
 
 // ---------- szablon ----------
 function strona({ tytul, depth, tresc, opis, klasa = '' }) {
@@ -319,7 +320,7 @@ wpisy.forEach((w, i) => {
   const p = '../';
   const prev = wpisy[i - 1], next = wpisy[i + 1];
   const tresc = `<article class="wpis">
-  <div class="meta">${chip(w, p)} <span class="data">${esc(fikcja(w))}</span></div>
+  <div class="meta">${chip(w, p)}${kiedy(w)}</div>
   <h1>${esc(w.tytul)}</h1>
   ${ramkaSledztwa(w, p)}
   <div class="tresc">${w.html}</div>
@@ -344,7 +345,6 @@ for (const s of slKlucze) {
   const o = opisySledztw[s];
   const i = slKlucze.indexOf(s);
   const prev = slKlucze[i - 1], next = slKlucze[i + 1];
-  const od = ws[0].data, doD = ws[ws.length - 1].data;
   const zakladki = s === 'final' ? '' : `<nav class="zakladki-sledztwa"><div class="kropki">${cfg.kategorie.map((k, j) => {
     const x = ws.find((y) => y.dzienSledztwa === j + 1);
     return x
@@ -352,13 +352,13 @@ for (const s of slKlucze) {
       : `<span class="kropka czeka" title="${esc(`${j + 1}. ${k} (wkrótce)`)}"><span>${esc(k)}</span></span>`;
   }).join('')}</div></nav>`;
   const czesci = ws.map((w) => `<section class="czesc" id="czesc-${w.dzienSledztwa || 1}">
-  <div class="meta">${chip(w, '../')} <span class="data">${esc(fikcja(w))}</span></div>
+  <div class="meta">${chip(w, '../')}${kiedy(w)}</div>
   <h2><a href="../${w.url}">${esc(w.tytul)}</a></h2>
   <div class="tresc">${w.html}</div>
 </section>`).join('\n');
   const brak = s !== 'final' && ws.length < 7 ? `<p class="uwaga">Śledztwo w toku: ${ws.length} z 7 części.</p>` : '';
   const tresc = `<article class="sledztwo">
-  <p class="nadtytul">${esc(slNazwa(s))} · ${od.getUTCDate()} ${MIESIACE[od.getUTCMonth()]}${+od !== +doD ? ` – ${doD.getUTCDate()} ${MIESIACE[doD.getUTCMonth()]}` : ''} ${cfg.rokFabularny}</p>
+  <p class="nadtytul">${esc(slNazwa(s))}</p>
   <h1>${esc(o && o.tytul ? o.tytul : slNazwa(s))}</h1>
   ${o && o.html ? `<div class="wstep">${o.html}</div>` : ''}
   ${brak}
@@ -435,7 +435,7 @@ ${hasla || '<p class="pusto">Jeszcze nic tu nie ma.</p>'}`,
   <p class="ramka-start"><a href="${slUrl(ostatni.sledztwo)}">Czytaj całe śledztwo →</a></p>
 </section>` : ''}
 <section class="dzis">
-  <p class="nadtytul">Dziś w Warszawie · ${esc(fikcja(ostatni))}</p>
+  <p class="nadtytul">Dziś w Warszawie${ostatni.kiedy ? ` · ${esc(ostatni.kiedy)}` : ''}</p>
   ${chip(ostatni, '')}
   <h2 class="dzis-tytul"><a href="${ostatni.url}">${esc(ostatni.tytul)}</a></h2>
   <div class="tresc">${ostatni.html}</div>
