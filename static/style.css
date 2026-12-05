@@ -176,7 +176,10 @@ sup.hist a { text-decoration: none; font-style: italic; font-weight: 700; }
   .menu, .kategorie, .stopka, .nawigacja, .druk-info, .uwaga { display: none; }
   .naglowek { padding-top: 0; }
   .winieta { font-size: 18pt; }
-  .czesc { break-inside: avoid-page; }
+  .czesc { break-inside: auto; }
+  .czesc h2, .czesc .meta, .tresc h3, .tresc h4 { break-after: avoid; }
+  .fiszka, .tresc li { break-inside: avoid; }
+  .tresc p { orphans: 3; widows: 3; }
   a { color: inherit; text-decoration: none; }
   .tresc blockquote { background: none; border-left: 2px solid #999; }
 }
