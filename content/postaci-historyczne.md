@@ -31,3 +31,8 @@ wikipedia: https://pl.wikipedia.org/wiki/Edward_Kuntze
 lata: 1888–1927
 opis: Sowiecki dyplomata. W latach 1921–1926 przewodniczył sowieckiej delegacji w komisjach mieszanych powołanych na mocy traktatu ryskiego. Zastrzelony w Warszawie w 1927 roku.
 wikipedia: https://pl.wikipedia.org/wiki/Piotr_Wojkow
+
+## Dymitr Samozwaniec
+lata: zm. 1606
+opis: Samozwaniec podający się za cudownie ocalonego syna Iwana Groźnego. Przy wsparciu części polskiej szlachty zasiadł w 1605 roku na tronie moskiewskim; zabity w maju 1606 roku podczas rebelii bojarów.
+wikipedia: https://pl.wikipedia.org/wiki/Dymitr_Samozwaniec_I

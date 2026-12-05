@@ -1,7 +1,6 @@
 ---
 tytul: Tytuł wpisu
 data: 2027-01-01
-tagi: [Śródmieście, przykładowy tag]
 ---
 
 Pliki zaczynające się od podkreślnika (jak ten) nie trafiają na stronę.

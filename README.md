@@ -10,7 +10,6 @@
    ---
    tytul: Kamienica na Brzeskiej
    data: 2027-01-08
-   tagi: [Praga, kamienica]
    ---
    ```
 3. Pod spodem napisz tekst. Pusta linia oznacza nowy akapit.
@@ -84,6 +83,8 @@ opis: Pułkownik, historyk wojskowości, dyrektor Muzeum Narodowego (1916–1936
 wikipedia: https://pl.wikipedia.org/wiki/Bronisław_Gembarzewski
 ```
 
+**Zasada:** „h” dostaje prawdziwa osoba, której w tekście dopisujesz coś zmyślonego (działa w historii, ma przypisaną rolę). Osoby, które padają tylko jako tło albo odniesienie (np. czyje regalia, czyj obraz), zostają bez oznaczenia.
+
 Nazwa po `##` musi być taka sama jak w nawiasach (wielkość liter i polskie znaki nie mają znaczenia). Na stronie indeksu widać tylko postaci z już opublikowanych wpisów, razem z listą wpisów, w których się pojawiają. Jeśli oznaczysz w tekście kogoś, kogo nie ma w pliku, publikacja się uda, a w logu pojawi się ostrzeżenie.
 
 ## Tytuł i wstęp śledztwa (opcjonalnie)
@@ -107,7 +108,7 @@ W `config.json`: tytuł, podtytuł, opis, autor i **adres strony** (potrzebny do
 2. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
 3. W `config.json` zamień `LOGIN` na swoją nazwę użytkownika.
 4. Zakładka **Actions**: pierwsza publikacja ruszy sama po wrzuceniu plików. Strona będzie pod adresem `https://LOGIN.github.io/zew-warszawy/`.
-5. Przed startem usuń wpisy `przyklad-*` i `content/sledztwa/01.md` (albo wpisz tam własny tytuł).
+5. (Zrobione) Przykładowe wpisy zostały usunięte, a `content/sledztwa/01.md` ma już tytuł pierwszego śledztwa.
 
 Uwaga: GitHub wyłącza zaplanowane, codzienne przebudowy w repozytorium, w którym przez 60 dni nic się nie zmieniło. Przy codziennym pisaniu to nie problem, ale jeśli wrzucisz wpisy na dwa miesiące do przodu i zrobisz przerwę, zajrzyj do zakładki Actions.
 
@@ -117,4 +118,8 @@ Uwaga: GitHub wyłącza zaplanowane, codzienne przebudowy w repozytorium, w któ
 
 ## Podgląd na własnym komputerze (opcjonalnie)
 
-Z zainstalowanym Node.js: `node build.js --wszystko` buduje stronę do folderu `public/` razem z przyszłymi wpisami. Otwórz `public/index.html` w przeglądarce.
+Z zainstalowanym Node.js:
+- `node build.js --wszystko` buduje stronę do folderu `public/` razem z przyszłymi wpisami;
+- `node build.js --dzis=2027-01-03` buduje stronę tak, jak będzie wyglądać danego dnia.
+
+Otwórz `public/index.html` w przeglądarce.

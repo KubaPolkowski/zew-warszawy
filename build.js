@@ -2,6 +2,7 @@
 // Zew Warszawy: generator strony. Bez zależności, wystarczy Node 18+.
 //   node build.js              buduje stronę do folderu public/ (tylko wpisy, których data już minęła)
 //   node build.js --wszystko   buduje też wpisy z przyszłą datą (podgląd)
+//   node build.js --dzis=2027-01-03   buduje stronę tak, jakby był podany dzień
 'use strict';
 
 const fs = require('fs');
@@ -24,7 +25,8 @@ const parseDate = (s) => {
   return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
 };
 const iso = (d) => d.toISOString().slice(0, 10);
-const dzisiaj = () => new Intl.DateTimeFormat('sv-SE', { timeZone: cfg.strefaCzasowa }).format(new Date());
+const ARG_DZIS = (process.argv.find((a) => a.startsWith('--dzis=')) || '').slice(7);
+const dzisiaj = () => ARG_DZIS || new Intl.DateTimeFormat('sv-SE', { timeZone: cfg.strefaCzasowa }).format(new Date());
 const fmt = (d, rok) => `${DNI[d.getUTCDay()]}, ${d.getUTCDate()} ${MIESIACE[d.getUTCMonth()]} ${rok ?? d.getUTCFullYear()}`;
 const START = parseDate(cfg.start);
 const OSTATNI = cfg.liczbaSledztw * 7; // indeks dnia finału (0-based)
@@ -195,12 +197,11 @@ for (const f of fs.existsSync(KATALOG) ? fs.readdirSync(KATALOG).sort() : []) {
   if (idx >= 0 && idx < OSTATNI) { sledztwo = Math.floor(idx / 7) + 1; dzienSledztwa = (idx % 7) + 1; }
   else if (idx === OSTATNI) { sledztwo = 'final'; }
 
-  const tagi = Array.isArray(meta.tagi) ? meta.tagi : (meta.tagi ? String(meta.tagi).split(',').map((x) => x.trim()).filter(Boolean) : []);
   kontekst = { url: `wpisy/${nazwa}.html`, tytul: meta.tytul || meta.title || nazwa, widziane: new Set() };
   const html = markdown(body);
   kontekst = null;
   wpisy.push({
-    plik: f, nazwa, data, iso: iso(data), idx, kategoria, sledztwo, dzienSledztwa, tagi, html,
+    plik: f, nazwa, data, iso: iso(data), idx, kategoria, sledztwo, dzienSledztwa, html,
     tytul: meta.tytul || meta.title || nazwa,
     url: `wpisy/${nazwa}.html`,
   });
@@ -221,7 +222,6 @@ if (fs.existsSync(KAT_SL)) for (const f of fs.readdirSync(KAT_SL)) {
 
 // ---------- adresy ----------
 const katUrl = (k) => `kategorie/${slug(k)}.html`;
-const tagUrl = (t) => `tagi/${slug(t)}.html`;
 const slKey = (s) => (s === 'final' ? 'final' : nr(s));
 const slUrl = (s) => `sledztwa/${slKey(s)}.html`;
 const slNazwa = (s) => (s === 'final' ? 'Finał' : `Śledztwo nr ${s}`);
@@ -231,7 +231,6 @@ const fikcja = (w) => fmt(w.data, cfg.rokFabularny);
 // ---------- szablon ----------
 function strona({ tytul, depth, tresc, opis, klasa = '' }) {
   const p = depth ? '../'.repeat(depth) : '';
-  const nav = cfg.kategorie.map((k) => `<a href="${p}${katUrl(k)}">${esc(k)}</a>`).join('');
   return (`<!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -249,14 +248,14 @@ function strona({ tytul, depth, tresc, opis, klasa = '' }) {
 <header class="naglowek">
   <a class="winieta" href="${p}index.html">${esc(cfg.tytul)}</a>
   <div class="podtytul">${esc(cfg.podtytul)}</div>
-  <nav class="menu"><a href="${p}sledztwa/index.html">Śledztwa</a><a href="${p}archiwum.html">Archiwum</a><a href="${p}tagi/index.html">Tagi</a><a href="${p}postaci.html">Postaci historyczne</a><a href="${p}o-projekcie.html">O projekcie</a></nav>
-  <nav class="kategorie">${nav}</nav>
+  <nav class="menu"><a href="${p}sledztwa/index.html">Śledztwa</a><a href="${p}o-projekcie.html">O projekcie</a></nav>
+  <nav class="kategorie">${cfg.kategorie.map((k) => `<a href="${p}${katUrl(k)}">${esc(k)}</a>`).join('')}</nav>
 </header>
 <main>
 ${tresc}
 </main>
 <footer class="stopka">
-  <p>${esc(cfg.tytul)} · ${esc(cfg.autor)} · <a href="${p}feed.xml">RSS</a></p>
+  <p>${esc(cfg.tytul)} · <a href="${p}postaci.html">Postaci historyczne</a> · <a href="${p}feed.xml">RSS</a></p>
 </footer>
 </body>
 </html>
@@ -271,6 +270,31 @@ function karta(w, p) {
   <p>${esc(skrot(w.html))}</p>
 </article>`;
 }
+// ramka „część N z 7 śledztwa”
+function ramkaSledztwa(w, p) {
+  if (w.sledztwo === null) return '';
+  if (w.sledztwo === 'final') {
+    return `<aside class="ramka-sledztwa"><p class="nadtytul">Finał roku</p><p><a href="${p}${slUrl('final')}">Wszystkie wątki w jednym miejscu →</a></p></aside>`;
+  }
+  const ws = sledztwa.get(w.sledztwo) || [];
+  const kropki = cfg.kategorie.map((k, i) => {
+    const x = ws.find((y) => y.dzienSledztwa === i + 1);
+    const kl = x === w ? 'kropka tu' : x ? 'kropka jest' : 'kropka czeka';
+    const etykieta = `${i + 1}. ${k}${x ? `: ${x.tytul}` : ' (wkrótce)'}`;
+    return x && x !== w
+      ? `<a class="${kl}" href="${p}${x.url}" title="${esc(etykieta)}"><span>${esc(k)}</span></a>`
+      : `<span class="${kl}" title="${esc(etykieta)}"><span>${esc(k)}</span></span>`;
+  }).join('');
+  const o = opisySledztw[w.sledztwo];
+  const nazwa = o && o.tytul ? `„${esc(o.tytul)}”` : `nr ${w.sledztwo}`;
+  return `<aside class="ramka-sledztwa">
+  <p class="nadtytul">Część ${w.dzienSledztwa} z 7 · Śledztwo nr ${w.sledztwo}</p>
+  <p class="ramka-tytul"><a href="${p}${slUrl(w.sledztwo)}">${nazwa}</a></p>
+  <div class="kropki">${kropki}</div>
+  ${w.dzienSledztwa > 1 ? `<p class="ramka-start"><a href="${p}${slUrl(w.sledztwo)}">Zacznij od początku śledztwa →</a></p>` : ''}
+</aside>`;
+}
+
 const lista = (ws, p) => (ws.length ? `<div class="karty">${ws.map((w) => karta(w, p)).join('\n')}</div>` : '<p class="pusto">Jeszcze nic tu nie ma.</p>');
 
 // ---------- budowanie ----------
@@ -288,16 +312,11 @@ for (const w of wpisy) if (w.sledztwo !== null) {
 wpisy.forEach((w, i) => {
   const p = '../';
   const prev = wpisy[i - 1], next = wpisy[i + 1];
-  const slInfo = w.sledztwo === 'final'
-    ? `<a href="${p}${slUrl('final')}">Finał</a>`
-    : w.sledztwo ? `<a href="${p}${slUrl(w.sledztwo)}">${esc(slTytul(w.sledztwo))}</a> · dzień ${w.dzienSledztwa} z 7` : '';
-  const tagi = w.tagi.length ? `<p class="tagi">${w.tagi.map((t) => `<a href="${p}${tagUrl(t)}">#${esc(t)}</a>`).join(' ')}</p>` : '';
   const tresc = `<article class="wpis">
   <div class="meta">${chip(w, p)} <span class="data">${esc(fikcja(w))}</span></div>
   <h1>${esc(w.tytul)}</h1>
-  ${slInfo ? `<p class="sledztwo-info">${slInfo}</p>` : ''}
+  ${ramkaSledztwa(w, p)}
   <div class="tresc">${w.html}</div>
-  ${tagi}
 </article>
 <nav class="nawigacja">
   <span>${prev ? `<a href="${p}${prev.url}">← ${esc(prev.tytul)}</a>` : ''}</span>
@@ -312,18 +331,6 @@ for (const k of cfg.kategorie) {
   zapisz(katUrl(k), strona({ tytul: k, depth: 1, tresc: `<h1 class="tytul-sekcji">${esc(k)}</h1>\n${lista(ws, '../')}` }));
 }
 
-// tagi
-const tagiMapa = new Map();
-for (const w of wpisy) for (const t of w.tagi) { const s = slug(t); if (!tagiMapa.has(s)) tagiMapa.set(s, { nazwa: t, ws: [] }); tagiMapa.get(s).ws.push(w); }
-for (const [, { nazwa, ws }] of tagiMapa) {
-  zapisz(tagUrl(nazwa), strona({ tytul: `#${nazwa}`, depth: 1, tresc: `<h1 class="tytul-sekcji">#${esc(nazwa)}</h1>\n${lista([...ws].reverse(), '../')}` }));
-}
-const tagiPosort = [...tagiMapa.values()].sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl'));
-zapisz('tagi/index.html', strona({
-  tytul: 'Tagi', depth: 1,
-  tresc: `<h1 class="tytul-sekcji">Tagi</h1>\n${tagiPosort.length ? `<p class="chmura">${tagiPosort.map((t) => `<a href="../${tagUrl(t.nazwa)}">#${esc(t.nazwa)} <small>${t.ws.length}</small></a>`).join(' ')}</p>` : '<p class="pusto">Jeszcze nic tu nie ma.</p>'}`,
-}));
-
 // śledztwa
 const slKlucze = [...sledztwa.keys()].sort((a, b) => (a === 'final') - (b === 'final') || a - b);
 for (const s of slKlucze) {
@@ -332,7 +339,13 @@ for (const s of slKlucze) {
   const i = slKlucze.indexOf(s);
   const prev = slKlucze[i - 1], next = slKlucze[i + 1];
   const od = ws[0].data, doD = ws[ws.length - 1].data;
-  const czesci = ws.map((w) => `<section class="czesc">
+  const zakladki = s === 'final' ? '' : `<nav class="zakladki-sledztwa"><div class="kropki">${cfg.kategorie.map((k, j) => {
+    const x = ws.find((y) => y.dzienSledztwa === j + 1);
+    return x
+      ? `<a class="kropka jest" href="#czesc-${j + 1}" title="${esc(`${j + 1}. ${k}: ${x.tytul}`)}"><span>${esc(k)}</span></a>`
+      : `<span class="kropka czeka" title="${esc(`${j + 1}. ${k} (wkrótce)`)}"><span>${esc(k)}</span></span>`;
+  }).join('')}</div></nav>`;
+  const czesci = ws.map((w) => `<section class="czesc" id="czesc-${w.dzienSledztwa || 1}">
   <div class="meta">${chip(w, '../')} <span class="data">${esc(fikcja(w))}</span></div>
   <h2><a href="../${w.url}">${esc(w.tytul)}</a></h2>
   <div class="tresc">${w.html}</div>
@@ -343,9 +356,11 @@ for (const s of slKlucze) {
   <h1>${esc(o && o.tytul ? o.tytul : slNazwa(s))}</h1>
   ${o && o.html ? `<div class="wstep">${o.html}</div>` : ''}
   ${brak}
+  ${zakladki}
   <p class="druk-info"><button onclick="window.print()">Drukuj śledztwo</button></p>
   ${czesci}
 </article>
+${zakladki ? `<script>{const t=[...document.querySelectorAll('.zakladki-sledztwa a')];const o=new IntersectionObserver((es)=>{for(const e of es){if(e.isIntersecting){for(const a of t){a.classList.toggle('tu',a.getAttribute('href')==='#'+e.target.id);}}}},{rootMargin:'-35% 0px -60% 0px'});document.querySelectorAll('.czesc').forEach((c)=>o.observe(c));}</script>` : ''}
 <nav class="nawigacja">
   <span>${prev !== undefined ? `<a href="../${slUrl(prev)}">← ${esc(slNazwa(prev))}</a>` : ''}</span>
   <span>${next !== undefined ? `<a href="../${slUrl(next)}">${esc(slNazwa(next))} →</a>` : ''}</span>
@@ -359,21 +374,10 @@ zapisz('sledztwa/index.html', strona({
 ${slKlucze.length ? `<ol class="lista-sledztw">${[...slKlucze].reverse().map((s) => {
     const ws = sledztwa.get(s);
     return `<li><a href="../${slUrl(s)}"><strong>${esc(slTytul(s))}</strong></a><span>${ws.map((w) => esc(w.tytul)).join(' · ')}</span></li>`;
-  }).join('\n')}</ol>` : '<p class="pusto">Pierwsze śledztwo rusza 1 stycznia.</p>'}`,
-}));
-
-// archiwum
-const miesiace = new Map();
-for (const w of [...wpisy].reverse()) {
-  const k = `${MIESIACE_MIAN[w.data.getUTCMonth()]} ${cfg.rokFabularny}`;
-  if (!miesiace.has(k)) miesiace.set(k, []);
-  miesiace.get(k).push(w);
-}
-zapisz('archiwum.html', strona({
-  tytul: 'Archiwum', depth: 0,
-  tresc: `<h1 class="tytul-sekcji">Archiwum</h1>
-${miesiace.size ? [...miesiace].map(([m, ws]) => `<h2 class="miesiac">${m}</h2>
-<ul class="archiwum">${ws.map((w) => `<li><span class="dzien">${w.data.getUTCDate()}</span> ${chip(w, '')} <a href="${w.url}">${esc(w.tytul)}</a></li>`).join('')}</ul>`).join('\n') : '<p class="pusto">Jeszcze nic tu nie ma.</p>'}`,
+  }).join('\n')}</ol>` : '<p class="pusto">Pierwsze śledztwo rusza 1 stycznia.</p>'}
+<h2 class="tytul-sekcji">Według kategorii</h2>
+<p class="wprowadzenie">Wszystkie wpisy danego rodzaju ze wszystkich śledztw – dla Strażnika, który szuka np. miejsca albo postaci na swoją sesję.</p>
+<ul class="kategorie-lista">${cfg.kategorie.map((k) => `<li><a class="chip k-${slug(k)}" href="../${katUrl(k)}">${esc(k)}</a> <small>${wpisy.filter((w) => w.kategoria === k).length}</small></li>`).join('')}</ul>`,
 }));
 
 // o projekcie
@@ -417,14 +421,20 @@ ${hasla || '<p class="pusto">Jeszcze nic tu nie ma.</p>'}`,
           const w = biezace.find((x) => x.dzienSledztwa === i + 1);
           return `<li class="${w ? 'jest' : 'czeka'}">${w ? `<a href="${w.url}"><span class="k">${esc(k)}</span> ${esc(w.tytul)}</a>` : `<span class="k">${esc(k)}</span> <em>wkrótce</em>`}</li>`;
         }).join('')}</ol>` : '';
-    glowna = `<section class="dzis">
+    const o = opisySledztw[ostatni.sledztwo];
+    glowna = `${plan ? `<section class="biezace">
+  <p class="nadtytul">Bieżące śledztwo · ${esc(slNazwa(ostatni.sledztwo))}</p>
+  <h1><a href="${slUrl(ostatni.sledztwo)}">${esc(o && o.tytul ? o.tytul : slNazwa(ostatni.sledztwo))}</a></h1>
+  ${plan}
+  <p class="ramka-start"><a href="${slUrl(ostatni.sledztwo)}">Czytaj całe śledztwo →</a></p>
+</section>` : ''}
+<section class="dzis">
   <p class="nadtytul">Dziś w Warszawie · ${esc(fikcja(ostatni))}</p>
   ${chip(ostatni, '')}
-  <h1><a href="${ostatni.url}">${esc(ostatni.tytul)}</a></h1>
+  <h2 class="dzis-tytul"><a href="${ostatni.url}">${esc(ostatni.tytul)}</a></h2>
   <div class="tresc">${ostatni.html}</div>
 </section>
-${plan ? `<section class="biezace"><h2><a href="${slUrl(ostatni.sledztwo)}">${esc(slTytul(ostatni.sledztwo))}</a></h2>${plan}</section>` : ''}
-<section><h2 class="tytul-sekcji">Wcześniej</h2>${lista(wpisy.slice(-15, -1).reverse(), '')}</section>`;
+${wpisy.length > 1 ? `<section><h2 class="tytul-sekcji">Wcześniej</h2>${lista(wpisy.slice(-15, -1).reverse(), '')}</section>` : ''}`;
   }
   zapisz('index.html', strona({ tytul: '', depth: 0, tresc: glowna, klasa: 'strona-glowna' }));
 }
