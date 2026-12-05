@@ -107,7 +107,13 @@ function oznaczPostaci(s) {
 }
 
 // ---------- mini-markdown ----------
+// Cudzysłowy na polskie: “…” i "…" → „…”
+const polskieCudzyslowy = (s) => s
+  .replace(/[“”„]([^“”„"\n]*?)[“”]/g, '„$1”')
+  .replace(/"([^"\n]+?)"/g, '„$1”');
+
 function inline(s) {
+  s = polskieCudzyslowy(s);
   s = esc(s);
   s = oznaczPostaci(s);
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => `<a href="${u}">${t}</a>`);
