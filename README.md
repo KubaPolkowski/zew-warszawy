@@ -107,7 +107,7 @@ W `config.json`: tytuł, podtytuł, opis, autor i **adres strony** (potrzebny do
 1. Na GitHubie utwórz publiczne repozytorium `zew-warszawy` i wrzuć do niego wszystkie pliki z tego folderu (łącznie z ukrytym folderem `.github`).
 2. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
 3. W `config.json` zamień `LOGIN` na swoją nazwę użytkownika.
-4. Zakładka **Actions**: pierwsza publikacja ruszy sama po wrzuceniu plików. Strona będzie pod adresem `https://LOGIN.github.io/zew-warszawy/`.
+4. Zakładka **Actions**: pierwsza publikacja ruszy sama po wrzuceniu plików. Strona będzie pod adresem `https://LOGIN.github.io/zew-warszawy/` (u nas: https://zewwarszawy.pl – domena ustawiona w Settings → Pages → Custom domain).
 5. (Zrobione) Przykładowe wpisy zostały usunięte, a `content/sledztwa/01.md` ma już tytuł pierwszego śledztwa.
 
 Uwaga: GitHub wyłącza zaplanowane, codzienne przebudowy w repozytorium, w którym przez 60 dni nic się nie zmieniło. Przy codziennym pisaniu to nie problem, ale jeśli wrzucisz wpisy na dwa miesiące do przodu i zrobisz przerwę, zajrzyj do zakładki Actions.
