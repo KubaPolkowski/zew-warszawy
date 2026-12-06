@@ -177,6 +177,7 @@ sup.hist a { text-decoration: none; font-style: italic; font-weight: 700; }
   .naglowek { padding-top: 0; }
   .winieta { font-size: 18pt; }
   .czesc { break-inside: auto; }
+  .czesc + .czesc { break-before: page; }
   .czesc h2, .czesc .meta, .tresc h3, .tresc h4 { break-after: avoid; }
   .fiszka, .tresc li { break-inside: avoid; }
   .tresc p { orphans: 3; widows: 3; }
