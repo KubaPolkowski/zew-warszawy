@@ -22,4 +22,6 @@ W tekstach przewijają się postaci historyczne. Gdy pojawiają się w danym wpi
 
 Przy niektórych kategoriach wpisów – Postać, Artefakt, Przeciwnik i Mity – znajdziecie też często ramki ze statystykami, które mogą pomóc we wprowadzeniu danego fragmentu opowieści do Waszego scenariusza. Wszystkie te statystyki są przygotowane zgodnie z zasadami 7. edycji Zewu Cthulhu.
 
+Co ważne, w żaden sposób nie są to oficjalne materiały do Zewu Cthulhu - te możecie znaleźć na stronie Black Monk. Tutaj pojawiać się będą wyłącznie teksty wynikające z mojej wewnętrznej potrzeby pisania.
+
 Mam nadzieję, że nie tylko ja wytrwam w tym projekcie przez pełne 365 dni, ale że i Wy z przyjemnością będziecie odkrywać Stracone Miasto razem ze mną.
