@@ -419,7 +419,9 @@ ${hasla || '<p class="pusto">Jeszcze nic tu nie ma.</p>'}`,
   let glowna;
   if (!ostatni) {
     const s = START;
-    glowna = `<section class="powitanie"><p>Start: <strong>${fmt(s)}</strong>.</p><p>${esc(cfg.opis)}</p></section>`;
+    glowna = cfg.zaslepka
+      ? `<section class="powitanie"><p>${esc(cfg.zaslepka)}</p></section>`
+      : `<section class="powitanie"><p>Start: <strong>${fmt(s)}</strong>.</p><p>${esc(cfg.opis)}</p></section>`;
   } else {
     const biezace = ostatni.sledztwo !== null ? sledztwa.get(ostatni.sledztwo) : [];
     const plan = ostatni.sledztwo !== null && ostatni.sledztwo !== 'final'
