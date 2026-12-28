@@ -249,7 +249,7 @@ function strona({ tytul, depth, tresc, opis, klasa = '' }) {
 <header class="naglowek">
   <a class="winieta" href="${p}index.html">${esc(cfg.tytul)}</a>
   <div class="podtytul">${esc(cfg.podtytul)}</div>
-  <nav class="menu"><a href="${p}sledztwa/index.html">Śledztwa</a><a href="${p}o-projekcie.html">O projekcie</a></nav>
+  <nav class="menu"><a href="${p}sledztwa/index.html">Śledztwa</a>${cfg.ukryjOProjekcie ? '' : `<a href="${p}o-projekcie.html">O projekcie</a>`}</nav>
   <nav class="kategorie">${cfg.kategorie.map((k) => `<a href="${p}${katUrl(k)}">${esc(k)}</a>`).join('')}</nav>
 </header>
 <main>
@@ -388,7 +388,7 @@ ${slKlucze.length ? `<ol class="lista-sledztw">${[...slKlucze].reverse().map((s)
 
 // o projekcie
 const oPlik = path.join(ROOT, 'content', 'strony', 'o-projekcie.md');
-if (fs.existsSync(oPlik)) {
+if (!cfg.ukryjOProjekcie && fs.existsSync(oPlik)) {
   const { meta, body } = czytaj(oPlik);
   zapisz('o-projekcie.html', strona({ tytul: meta.tytul || 'O projekcie', depth: 0, tresc: `<article class="wpis"><h1>${esc(meta.tytul || 'O projekcie')}</h1><div class="tresc">${markdown(body)}</div></article>` }));
 }

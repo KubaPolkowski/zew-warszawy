@@ -1,7 +1,7 @@
 {
   "tytul": "Zew Warszawy",
   "podtytul": "Warszawa, rok 1926.",
-  "opis": "Codziennie jedna pomoc do Zewu Cthulhu osadzona w Warszawie 1926 roku. Siedem dni, siedem elementów, jedno śledztwo.",
+  "opis": "Strona w przygotowaniu.",
   "autor": "Kuba",
   "adres": "https://zewwarszawy.pl",
   "start": "2027-01-01",
@@ -17,5 +17,6 @@
     "Trop"
   ],
   "liczbaSledztw": 52,
-  "zaslepka": "Strona w przygotowaniu."
+  "zaslepka": "Strona w przygotowaniu.",
+  "ukryjOProjekcie": true
 }
